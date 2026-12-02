@@ -1,0 +1,36 @@
+services:
+  web:
+    build: .
+    container_name: web2-app
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: web2
+      DB_USER: aluno
+      DB_PASSWORD: aluno123
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16
+    container_name: web2-db
+    environment:
+      POSTGRES_DB: web2
+      POSTGRES_USER: aluno
+      POSTGRES_PASSWORD: aluno123
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./src/main/resources/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aluno -d web2"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
